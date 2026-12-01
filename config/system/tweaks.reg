@@ -1,7 +1,7 @@
 Windows Registry Editor Version 5.00
 
 ; ============================================================================
-; Registry tweaks to disable unnecessary Windows 11 settings and telemetry. 
+; Registry tweaks to disable unnecessary Windows 11 settings and telemetry.
 ; This file is intended for and tested on Windows 11 Iot Enterprise LTSC.
 ;
 ; Author: HardcodeCoder
@@ -150,7 +150,7 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Appx]
 "AllowAutomaticAppArchiving"=dword:00000000
 
-[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Dsh] 
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Dsh]
 "AllowNewsAndInterests"=dword:00000000
 
 ; Disable show me notification in the settings app
@@ -168,11 +168,11 @@ Windows Registry Editor Version 5.00
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync]
 "Value"="Deny"
 
-; Disable - let websites show me locally relevant content by accessing my language list 
+; Disable - let websites show me locally relevant content by accessing my language list
 [HKEY_CURRENT_USER\Control Panel\International\User Profile]
 "HttpAcceptLanguageOptOut"=dword:00000001
 
-; Disable - let windows improve start and search results by tracking app launches  
+; Disable - let windows improve start and search results by tracking app launches
 [HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\EdgeUI]
 "DisableMFUTracking"=dword:00000001
 

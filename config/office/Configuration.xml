@@ -1,18 +1,18 @@
 <Configuration ID="f2f3ff2d-1744-4f77-a796-1795514ad262">
-	<Add OfficeClientEdition="64" Channel="SemiAnnual">
-		<Product ID="O365ProPlusEEANoTeamsRetail">
-			<Language ID="en-us" />
-			<ExcludeApp ID="Access" />
-			<ExcludeApp ID="Groove" />
-			<ExcludeApp ID="Lync" />
-			<ExcludeApp ID="OneDrive" />
-			<ExcludeApp ID="OneNote" />
-			<ExcludeApp ID="Outlook" />
-			<ExcludeApp ID="Publisher" />
-			<ExcludeApp ID="Bing" />
-		</Product>
-	</Add>
-	<Updates Enabled="FALSE" />
-	<RemoveMSI />
-	<Display Level="Full" AcceptEULA="TRUE" />
+    <Add OfficeClientEdition="64" Channel="SemiAnnual">
+        <Product ID="O365ProPlusEEANoTeamsRetail">
+            <Language ID="en-us" />
+            <ExcludeApp ID="Access" />
+            <ExcludeApp ID="Groove" />
+            <ExcludeApp ID="Lync" />
+            <ExcludeApp ID="OneDrive" />
+            <ExcludeApp ID="OneNote" />
+            <ExcludeApp ID="Outlook" />
+            <ExcludeApp ID="Publisher" />
+            <ExcludeApp ID="Bing" />
+        </Product>
+    </Add>
+    <Updates Enabled="FALSE" />
+    <RemoveMSI />
+    <Display Level="Full" AcceptEULA="TRUE" />
 </Configuration>

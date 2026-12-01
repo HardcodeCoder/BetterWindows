@@ -1,13 +1,13 @@
 Windows Registry Editor Version 5.00
 
 ; ============================================================================
-; Registry tweaks to disable Windows Defender or atleast makes it passive. 
+; Registry tweaks to disable Windows Defender or atleast makes it passive.
 ; This file is intended for and tested on Windows 11 Iot Enterprise LTSC.
 ;
 ; Author: HardcodeCoder
 ; Date Created:  04 Jan 2025
 ; Last Modified: 17 Jan 2025
-; 
+;
 ; ============================================================================
 
 ; ----------------------------------------------------------------------------

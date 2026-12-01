@@ -6,7 +6,7 @@
     PowerShell script to house common utility functions.
     This is meant to be sourced in other scripts and does not
     perform any task in itself
-	
+
 .EXAMPLE
     Source this file in other scripts using the "." notation - ". .\Utils.ps1"
 
