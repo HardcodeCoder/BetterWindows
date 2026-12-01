@@ -1,10 +1,5 @@
 [
     {
-        "name": "AJRouter",
-        "start": 4,
-        "default": 3
-    },
-    {
         "name": "ALG",
         "start": 3,
         "default": 3
@@ -55,11 +50,6 @@
         "default": 2
     },
     {
-        "name": "AudioSrv",
-        "start": 2,
-        "default": 2
-    },
-    {
         "name": "Audiosrv",
         "start": 2,
         "default": 2
@@ -81,7 +71,7 @@
     },
     {
         "name": "BITS",
-        "start": 4,
+        "start": 3,
         "default": 2
     },
     {
@@ -105,19 +95,9 @@
         "default": 2
     },
     {
-        "name": "Browser",
+        "name": "BthAvctpSvc",
         "start": 3,
         "default": 3
-    },
-    {
-        "name": "BthAvctpSvc",
-        "start": 2,
-        "default": 2
-    },
-    {
-        "name": "BthHFSrv",
-        "start": 2,
-        "default": 2
     },
     {
         "name": "CDPSvc",
@@ -126,7 +106,7 @@
     },
     {
         "name": "CDPUserSvc_*",
-        "start": 2,
+        "start": 3,
         "default": 2
     },
     {
@@ -185,11 +165,6 @@
         "default": 2
     },
     {
-        "name": "DcpSvc",
-        "start": 3,
-        "default": 3
-    },
-    {
         "name": "DevQueryBroker",
         "start": 3,
         "default": 3
@@ -230,11 +205,6 @@
         "default": 2
     },
     {
-        "name": "DialogBlockingService",
-        "start": 4,
-        "default": 4
-    },
-    {
         "name": "DispBrokerDesktopSvc",
         "start": 2,
         "default": 2
@@ -256,7 +226,7 @@
     },
     {
         "name": "DoSvc",
-        "start": 5,
+        "start": 3,
         "default": 2
     },
     {
@@ -306,7 +276,7 @@
     },
     {
         "name": "Fax",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -345,27 +315,12 @@
         "default": 2
     },
     {
-        "name": "HomeGroupListener",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "HomeGroupProvider",
-        "start": 3,
-        "default": 3
-    },
-    {
         "name": "HpTouchpointAnalyticsService",
         "start": 4,
         "default": 2
     },
     {
         "name": "HvHost",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "IEEtwCollectorService",
         "start": 3,
         "default": 3
     },
@@ -381,7 +336,7 @@
     },
     {
         "name": "InventorySvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -455,21 +410,6 @@
         "default": 3
     },
     {
-        "name": "MixedRealityOpenXRSvc",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "MpsSvc",
-        "start": 2,
-        "default": 2
-    },
-    {
-        "name": "MsKeyboardFilter",
-        "start": 3,
-        "default": 4
-    },
-    {
         "name": "NPSMSvc_*",
         "start": 3,
         "default": 3
@@ -506,8 +446,8 @@
     },
     {
         "name": "Netlogon",
-        "start": 2,
-        "default": 2
+        "start": 3,
+        "default": 3
     },
     {
         "name": "Netman",
@@ -531,21 +471,11 @@
     },
     {
         "name": "OneSyncSvc_*",
-        "start": 2,
+        "start": 3,
         "default": 2
     },
     {
         "name": "P9RdrService_*",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "PNRPAutoReg",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "PNRPsvc",
         "start": 3,
         "default": 3
     },
@@ -611,7 +541,7 @@
     },
     {
         "name": "PushToInstall",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -641,7 +571,7 @@
     },
     {
         "name": "RetailDemo",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -691,11 +621,6 @@
     },
     {
         "name": "SNMPTRAP",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "SNMPTrap",
         "start": 3,
         "default": 3
     },
@@ -760,11 +685,6 @@
         "default": 3
     },
     {
-        "name": "SharedRealitySvc",
-        "start": 3,
-        "default": 3
-    },
-    {
         "name": "ShellHWDetection",
         "start": 2,
         "default": 2
@@ -786,7 +706,7 @@
     },
     {
         "name": "StateRepository",
-        "start": 3,
+        "start": 2,
         "default": 2
     },
     {
@@ -810,23 +730,18 @@
         "default": 2
     },
     {
-        "name": "TabletInputService",
-        "start": 3,
-        "default": 3
-    },
-    {
         "name": "TapiSrv",
         "start": 3,
         "default": 3
     },
     {
         "name": "TermService",
-        "start": 2,
-        "default": 2
+        "start": 3,
+        "default": 3
     },
     {
         "name": "TextInputManagementService",
-        "start": 3,
+        "start": 2,
         "default": 2
     },
     {
@@ -836,11 +751,6 @@
     },
     {
         "name": "TieringEngineService",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "TimeBroker",
         "start": 3,
         "default": 3
     },
@@ -856,21 +766,16 @@
     },
     {
         "name": "TrkWks",
-        "start": 2,
+        "start": 3,
         "default": 2
     },
     {
         "name": "TroubleshootingSvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
         "name": "TrustedInstaller",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "UI0Detect",
         "start": 3,
         "default": 3
     },
@@ -910,22 +815,7 @@
         "default": 2
     },
     {
-        "name": "VGAuthService",
-        "start": 2,
-        "default": 2
-    },
-    {
-        "name": "VMTools",
-        "start": 2,
-        "default": 2
-    },
-    {
         "name": "VSS",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "VacSvc",
         "start": 3,
         "default": 3
     },
@@ -951,7 +841,7 @@
     },
     {
         "name": "WMPNetworkSvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -965,22 +855,17 @@
         "default": 3
     },
     {
-        "name": "WSService",
-        "start": 3,
-        "default": 3
+        "name": "WSAIFabricSvc",
+        "start": 4,
+        "default": 2
     },
     {
         "name": "WSearch",
-        "start": 5,
+        "start": 2,
         "default": 2
     },
     {
         "name": "WaaSMedicSvc",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "WalletService",
         "start": 3,
         "default": 3
     },
@@ -1031,7 +916,7 @@
     },
     {
         "name": "WerSvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -1066,12 +951,12 @@
     },
     {
         "name": "WpcMonSvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
         "name": "WpnService",
-        "start": 3,
+        "start": 2,
         "default": 2
     },
     {
@@ -1136,17 +1021,17 @@
     },
     {
         "name": "diagnosticshub.standardcollector.service",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
         "name": "diagsvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
         "name": "dmwappushservice",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -1201,11 +1086,6 @@
     },
     {
         "name": "lfsvc",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "lfsvc",
         "start": 4,
         "default": 3
     },
@@ -1240,21 +1120,6 @@
         "default": 2
     },
     {
-        "name": "p2pimsvc",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "p2psvc",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "perceptionsimulation",
-        "start": 3,
-        "default": 3
-    },
-    {
         "name": "pla",
         "start": 3,
         "default": 3
@@ -1275,18 +1140,13 @@
         "default": 3
     },
     {
-        "name": "spectrum",
-        "start": 3,
-        "default": 3
-    },
-    {
         "name": "sppsvc",
-        "start": 5,
+        "start": 2,
         "default": 2
     },
     {
         "name": "ssh-agent",
-        "start": 5,
+        "start": 2,
         "default": 4
     },
     {
@@ -1300,17 +1160,7 @@
         "default": 3
     },
     {
-        "name": "tiledatamodelsvc",
-        "start": 2,
-        "default": 2
-    },
-    {
         "name": "tzautoupdate",
-        "start": 4,
-        "default": 4
-    },
-    {
-        "name": "uhssvc",
         "start": 4,
         "default": 4
     },
@@ -1321,56 +1171,6 @@
     },
     {
         "name": "vds",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vm3dservice",
-        "start": 3,
-        "default": 2
-    },
-    {
-        "name": "vmicguestinterface",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmicheartbeat",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmickvpexchange",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmicrdv",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmicshutdown",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmictimesync",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmicvmsession",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmicvss",
-        "start": 3,
-        "default": 3
-    },
-    {
-        "name": "vmvss",
         "start": 3,
         "default": 3
     },
@@ -1396,12 +1196,12 @@
     },
     {
         "name": "wercplsupport",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
         "name": "wisvc",
-        "start": 3,
+        "start": 4,
         "default": 3
     },
     {
@@ -1426,7 +1226,7 @@
     },
     {
         "name": "wscsvc",
-        "start": 4,
+        "start": 2,
         "default": 2
     },
     {
