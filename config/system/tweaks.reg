@@ -1,13 +1,13 @@
 Windows Registry Editor Version 5.00
 
 ; ============================================================================
-; Registry tweaks to disable unnecessary Windows 11 settings and telemetry.
-; This file is intended for and tested on Windows 11 Iot Enterprise LTSC.
+; Registry tweaks to disable unnecessary Windows 11 settings, AI and telemetry.
+; Updated and verified for Windows 11 26H2 Enterprise (Build 26300.x).
 ;
 ; Author: HardcodeCoder
 ; Date Created:  03 Jan 2025
-; Last Modified: 27 July 2025
-; Version: 1.0.2
+; Last Modified: 02 December 2026
+; Version: 1.1.0
 ;
 ; ============================================================================
 
@@ -16,43 +16,57 @@ Windows Registry Editor Version 5.00
 ;                             PRIVACY AND SECURITY
 ; ----------------------------------------------------------------------------
 
-; Disable Activity History - this erases recent docs, clipboard, and run history
+; Disable Activity History & Clipboard History/Cloud Sync (Machine GPO)
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System]
 "EnableActivityFeed"=dword:00000000
 "PublishUserActivities"=dword:00000000
 "UploadUserActivities"=dword:00000000
+"AllowClipboardHistory"=dword:00000000
+"AllowCrossDeviceClipboard"=dword:00000000
 
-; Disable and reset Advertising ID and info
-[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo]
+; Disable Advertising ID (User, Machine, and Group Policy)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo]
 "Enabled"=dword:00000000
 
-; Disables the Advertising ID for all users
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo]
+"Enabled"=dword:00000000
+
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo]
 "DisabledByGroupPolicy"=dword:00000001
 
-; Disable Account Info
-[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation]
+; Disable Account Info access
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation]
 "Value"="Deny"
 
-; Disables Telemetry
+; Disable Telemetry (Security/0 level is natively honored on Enterprise)
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection]
 "AllowTelemetry"=dword:00000000
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection]
 "AllowTelemetry"=dword:00000000
 "DoNotShowFeedbackNotifications"=dword:00000001
+"LimitDiagnosticLogCollection"=dword:00000001
+"LimitDumpCollection"=dword:00000001
+"DisableOneSettingsDownloads"=dword:00000001
+"DisableTelemetryOptInSettingsUx"=dword:00000001
 
-; Disable tips, tricks and suggestions
-; Disable suggetions in start
-; Disable suggetions in the timeline
-; Disable showing suggested content in the settings app
+; Disable Application Compatibility Inventory Collector & Telemetry (AppCompat.admx)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat]
+"AITEnable"=dword:00000000
+"DisableInventory"=dword:00000001
+
+; Disable tips, tricks, suggestions, lock screen spotlight, and silent app installs
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager]
 "ContentDeliveryAllowed"=dword:00000000
 "OemPreInstalledAppsEnabled"=dword:00000000
 "PreInstalledAppsEnabled"=dword:00000000
 "PreInstalledAppsEverEnabled"=dword:00000000
 "SilentInstalledAppsEnabled"=dword:00000000
+"SoftLandingEnabled"=dword:00000000
 "SystemPaneSuggestionsEnabled"=dword:00000000
+"RotatingLockScreenEnabled"=dword:00000000
+"RotatingLockScreenOverlayEnabled"=dword:00000000
+"SubscribedContent-310093Enabled"=dword:00000000
 "SubscribedContent-338387Enabled"=dword:00000000
 "SubscribedContent-338388Enabled"=dword:00000000
 "SubscribedContent-338389Enabled"=dword:00000000
@@ -61,37 +75,78 @@ Windows Registry Editor Version 5.00
 "SubscribedContent-353694Enabled"=dword:00000000
 "SubscribedContent-353696Enabled"=dword:00000000
 
-; Prevent Outlook from installing after clean install or updates
+; Disable Windows "Suggested" toast notifications
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested]
+"Enabled"=dword:00000000
+
+; Prevent New Outlook from installing via OOBE Orchestrator
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe]
-"BlockedOobeUpdaters"="MS_Outlook"
+"BlockedOobeUpdaters"="[\"MS_Outlook\"]"
 
-; Disable recommendations in start menu
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Start]
-"HideRecommendedSection"=dword:00000001
+; Remove Dev Home and New Outlook OOBE Orchestrator triggers
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\DevHomeUpdate]
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\OutlookUpdate]
 
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Education]
-"IsEducationEnvironment"=dword:00000001
-
-; Disable recommendations in explorer
+; Disable recommendations in Start Menu and Search Box Suggestions (Machine-wide)
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer]
 "HideRecommendedSection"=dword:00000001
+"DisableSearchBoxSuggestions"=dword:00000001
 
-; Disables Windows Ink Workspace
+; Disable Windows Ink Workspace
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace]
 "AllowWindowsInkWorkspace"=dword:00000000
 
-; Disable Windows Copilot system-wide
-[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot]
-"TurnOffWindowsCopilot"=dword:00000001
+; Disable Windows AI features: Recall, Click to Do, Settings Agent, Agent Connectors, Copilot App
+; Note: ConfigureAgentConnectors=2 force-disables AI Agent MCP connectors in 26H2 Enterprise.
+; Note: RemoveMicrosoftCopilotApp only triggers if M365 Copilot is installed and Copilot is unused for 28 days.
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsAI]
+"AllowRecallEnablement"=dword:00000000
+"AllowRecallExport"=dword:00000000
+"ConfigureAgentConnectors"=dword:00000002
+"DisableAIDataAnalysis"=dword:00000001
+"DisableClickToDo"=dword:00000001
+"DisableSettingsAgent"=dword:00000001
+"RemoveMicrosoftCopilotApp"=dword:00000001
 
-[HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot]
-"TurnOffWindowsCopilot"=dword:00000001
+[HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\WindowsAI]
+"DisableAIDataAnalysis"=dword:00000001
+"DisableClickToDo"=dword:00000001
+"RemoveMicrosoftCopilotApp"=dword:00000001
 
-; Disables Cortana
-[HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\Windows Search]
-"AllowCortana"=dword:00000000
+; Optional: Hide the "AI Components" page from Settings > System
+; Uncomment if you do not want to inspect/remove downloaded AI models via Settings UI
+;[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer]
+;"SettingsPageVisibility"="hide:aicomponents"
 
-; Disables Location Tracking
+; Disable AI Writing Tools in Notepad
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\WindowsNotepad]
+"DisableAIFeatures"=dword:00000001
+
+; Disable AI features in Paint
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint]
+"DisableCocreator"=dword:00000001
+"DisableGenerativeFill"=dword:00000001
+"DisableImageCreator"=dword:00000001
+"DisableGenerativeErase"=dword:00000001
+"DisableRemoveBackground"=dword:00000001
+
+; Disable Microsoft Edge telemetry, background processes, sidebar, Copilot & local GenAI (Phi Silica) downloads
+; Note: GenAILocalFoundationalModelSettings=1 explicitly blocks Edge from downloading local AI models
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+"PersonalizationReportingEnabled"=dword:00000000
+"DiagnosticData"=dword:00000000
+"HubsSidebarEnabled"=dword:00000000
+"CopilotCDPPageContext"=dword:00000000
+"CopilotPageContext"=dword:00000000
+"Microsoft365CopilotChatIconEnabled"=dword:00000000
+"EdgeEntraCopilotPageContext"=dword:00000000
+"EdgeHistoryAISearchEnabled"=dword:00000000
+"ComposeInlineEnabled"=dword:00000000
+"GenAILocalFoundationalModelSettings"=dword:00000001
+"StartupBoostEnabled"=dword:00000000
+"BackgroundModeEnabled"=dword:00000000
+
+; Disable Location Tracking & Offline Maps Auto-Update
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location]
 "Value"="Deny"
 
@@ -104,77 +159,78 @@ Windows Registry Editor Version 5.00
 [HKEY_LOCAL_MACHINE\SYSTEM\Maps]
 "AutoUpdateEnabled"=dword:00000000
 
-; Disable Wifi-Sense
-[HKEY_LOCAL_MACHINE\Software\Microsoft\PolicyManager\default\WiFi\AllowWiFiHotSpotReporting]
-"Value"=dword:00000000
-
-[HKEY_LOCAL_MACHINE\Software\Microsoft\PolicyManager\default\WiFi\AllowAutoConnectToWiFiSenseHotspots]
-"Value"=dword:00000000
-
-; Disables Windows Consumer Features Like App Promotions etc.
-; Disables Consumer Account State Content
-; Disables Cloud Optimized Content
-[HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\CloudContent]
+; Disable Windows Consumer Features, SoftLanding, Cloud Content & Spotlight (Machine + User GPO)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent]
 "DisableWindowsConsumerFeatures"=dword:00000001
 "DisableConsumerAccountStateContent"=dword:00000001
 "DisableCloudOptimizedContent"=dword:00000001
+"DisableSoftLanding"=dword:00000001
+"DisableWindowsSpotlightFeatures"=dword:00000001
+"DisableWindowsSpotlightOnLockScreen"=dword:00000001
+
+[HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\CloudContent]
+"DisableTailoredExperiencesWithDiagnosticData"=dword:00000001
+"DisableWindowsSpotlightFeatures"=dword:00000001
+"DisableWindowsSpotlightOnLockScreen"=dword:00000001
+"DisableWindowsSpotlightOnActionCenter"=dword:00000001
+"DisableWindowsSpotlightOnSettings"=dword:00000001
+"DisableWindowsSpotlightWindowsWelcomeExperience"=dword:00000001
+"DisableThirdPartySuggestions"=dword:00000001
 
 ; Disable transmission of typing information
 [HKEY_CURRENT_USER\Software\Microsoft\Input\TIPC]
 "Enabled"=dword:00000000
 
-[HKEY_LOCAL_MACHINE\Software\Microsoft\Input\TIPC]
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Input\TIPC]
 "Enabled"=dword:00000000
 
-[HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\CloudContent]
-"DisableTailoredExperiencesWithDiagnosticData"=dword:00000001
+; Disable Windows Error Reporting (GPO + Local)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting]
+"Disabled"=dword:00000001
+"DontSendAdditionalData"=dword:00000001
 
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting]
 "Disabled"=dword:00000001
 
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance]
-"MaintenanceDisabled"=dword:00000001
+; Optional: Disable Automatic Maintenance background tasks
+; WARNING: Commented out because this also disables automatic SSD TRIM, Defender scheduled scans,
+; and WinSxS cleanup. Telemetry tasks are already disabled individually via tasks.json.
+;[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance]
+;"MaintenanceDisabled"=dword:00000001
 
+; Disable Remote Assistance
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Remote Assistance]
 "fAllowToGetHelp"=dword:00000000
 
+; Disable "Finish setting up your device" (SCOOBE) nag screens
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement]
 "ScoobeSystemSettingEnabled"=dword:00000000
 
-[HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds]
-"EnableFeeds"=dword:00000000
-
-[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Feeds]
-"ShellFeedsTaskbarViewMode"=dword:00000002
-
-[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Appx]
-"AllowAutomaticAppArchiving"=dword:00000000
-
+; Disable Windows 11 Widgets, Widgets Board & Lock Screen Widgets
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Dsh]
 "AllowNewsAndInterests"=dword:00000000
+"DisableWidgetsBoard"=dword:00000001
+"DisableWidgetsOnLockScreen"=dword:00000001
 
-; Disable show me notification in the settings app
+; Disable Account notifications in Settings app
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SystemSettings\AccountNotifications]
 "EnableAccountNotifications"=dword:00000000
 
-; Disable voice activation
+; Disable Online Speech Recognition & Voice Activation
+[HKEY_CURRENT_USER\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy]
+"HasAccepted"=dword:00000000
+
 [HKEY_CURRENT_USER\Software\Microsoft\Speech_OneCore\Settings\VoiceActivation\UserPreferenceForAllApps]
 "AgentActivationEnabled"=dword:00000000
-
-[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Speech_OneCore\Settings\VoiceActivation\UserPreferenceForAllApps]
 "AgentActivationLastUsed"=dword:00000000
 
-; Disable other devices
+; Disable Bluetooth sync / other devices capability
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync]
 "Value"="Deny"
 
-; Disable - let websites show me locally relevant content by accessing my language list
+; Disable letting websites access language list for locally relevant content
 [HKEY_CURRENT_USER\Control Panel\International\User Profile]
 "HttpAcceptLanguageOptOut"=dword:00000001
-
-; Disable - let windows improve start and search results by tracking app launches
-[HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\EdgeUI]
-"DisableMFUTracking"=dword:00000001
 
 ; Disable personal inking and typing dictionary
 [HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization]
@@ -187,142 +243,107 @@ Windows Registry Editor Version 5.00
 [HKEY_CURRENT_USER\Software\Microsoft\Personalization\Settings]
 "AcceptedPrivacyPolicy"=dword:00000000
 
-; Set feedback frequency: never
+; Set feedback frequency to Never
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Siuf\Rules]
 "NumberOfSIUFInPeriod"=dword:00000000
 "PeriodInNanoSeconds"=-
 
-; Disable search highlights
-; Disable search history
-; Disable safe search
+; Enforce local-only Windows Search via Group Policy (Search.admx)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search]
+"EnableDynamicContentInWSB"=dword:00000000
+"ConnectedSearchUseWeb"=dword:00000000
+"ConnectedSearchUseWebOverMeteredConnections"=dword:00000000
+"DisableWebSearch"=dword:00000001
+"AllowSearchToUseLocation"=dword:00000000
+"AllowCloudSearch"=dword:00000000
+
+; Disable Search Highlights, Search History, SafeSearch, and 26H2 MS Store Search Ads
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings]
 "IsDynamicSearchBoxEnabled"=dword:00000000
 "IsDeviceSearchHistoryEnabled"=dword:00000000
 "SafeSearchMode"=dword:00000000
+"IsStoreSuggestionsEnabled"=dword:00000000
 
-; Disable web search in start menu
-[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search]
-"BingSearchEnabled"=dword:00000000
-
-; Disable explorer search suggestion
+; Disable Explorer search box web suggestions (User)
 [HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\Explorer]
 "DisableSearchBoxSuggestions"=dword:00000001
 
-; Disable diagnostic data from customizing user experiences for the whole machine
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy]
-"TailoredExperiencesWithDiagnosticDataEnabled"=dword:00000000
-
+; Disable Tailored Experiences with Diagnostic Data (User)
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy]
 "TailoredExperiencesWithDiagnosticDataEnabled"=dword:00000000
 
-; Disable diagnostic log collection
-[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection]
-"LimitDiagnosticLogCollection"=dword:00000001
+; Disable Customer Experience Improvement Program (GPO + Local)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\SQMClient\Windows]
+"CEIPEnable"=dword:00000000
 
-[HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\DataCollection]
-"LimitDiagnosticLogCollection"=dword:00000001
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SQMClient\Windows]
+"CEIPEnable"=dword:00000000
 
-; Prevents Dev Home Installation
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\DevHomeUpdate]
-
-; Prevents New Outlook for Windows Installation
-[-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\OutlookUpdate]
+; Disable Legacy Windows Media Player Diagnostics (User)
+[HKEY_CURRENT_USER\Software\Microsoft\MediaPlayer\Preferences]
+"UsageTracking"=dword:00000000
 
 
 ; ----------------------------------------------------------------------------
 ;                            TWEAKS AND OPTIMIZATIONS
 ; ----------------------------------------------------------------------------
 
-; Hide Task view button
-; Set "This PC" as default in explorer
-; Hide Copilot button in taskbar
+; Hide Task View button, set Explorer default to "This PC", disable Start ads/tips,
+; Start account badges, and app-launch tracking
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
 "ShowTaskViewButton"=dword:00000000
 "LaunchTo"=dword:00000001
-"ShowCopilotButton"=dword:00000000
-"ShowRecommended"=dword:00000000
+"Start_TrackProgs"=dword:00000000
+"Start_IrisRecommendations"=dword:00000000
+"Start_AccountNotifications"=dword:00000000
 
-[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People]
-"PeopleBand"=dword:00000000
-
+; Enable Win32 long file paths (greater than 260 chars)
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem]
 "LongPathsEnabled"=dword:00000001
 
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching]
-"SearchOrderConfig"=dword:00000001
+; Disable automatic app archiving
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Appx]
+"AllowAutomaticAppArchiving"=dword:00000000
 
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile]
-"SystemResponsiveness"=dword:00000000
-"NetworkThrottlingIndex"=dword:ffffffff
-
-[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management]
-"ClearPageFileAtShutdown"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Services\Ndu]
-"Start"=dword:00000002
-
-[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters]
-"IRPStackSize"=dword:0000001e
-
-[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer]
-"HideSCAMeetNow"=dword:00000001
-
-; Disable the Windows Customer Experience Improvement Program
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\SQMClient\Windows]
-"CEIPEnable"=dword:00000000
-
-[HKEY_CURRENT_USER\SOFTWARE\Microsoft\SQMClient\Windows]
-"CEIPEnable"=dword:00000000
-
-; Disable storage of clipboard history
-[HKEY_LOCAL_MACHINE\Software\Microsoft\Clipboard]
+; Disable storage of clipboard history (User; GPO enforced under Policies\Windows\System)
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Clipboard]
 "EnableClipboardHistory"=dword:00000000
 
+; Always show detailed file transfer dialog in Explorer
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager]
 "EnthusiastMode"=dword:00000001
 
-; Enable end task option in taskbar
+; Enable "End Task" directly from taskbar right-click menu
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings]
 "TaskbarEndTask"=dword:00000001
 
-; Disable storage sense
+; Disable Storage Sense
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\StorageSense]
 "AllowStorageSenseGlobal"=dword:00000000
 
 [HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy]
 "01"=dword:00000000
 
-; Disable background apps
+; Disable UWP/Store background apps globally via Group Policy
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy]
 "LetAppsRunInBackground"=dword:00000002
 
-[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications]
-"GlobalUserDisabled"=dword:00000001
-
-[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications]
-"GlobalUserDisabled"=dword:00000001
-
-[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search]
-"BackgroundAppGlobalToggle"=dword:00000000
-
-[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Search]
-"BackgroundAppGlobalToggle"=dword:00000000
-
-; Disable windows input experience preload
-[HKEY_CURRENT_USER\Software\Microsoft\input]
+; Disable Windows Input Experience & Widgets preloading
+[HKEY_CURRENT_USER\Software\Microsoft\Input]
 "IsInputAppPreloadEnabled"=dword:00000000
 
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Dsh]
 "IsPrelaunchEnabled"=dword:00000000
 
-; Disable Windows Media Player Diagnostics
-[HKEY_CURRENT_USER\Software\Microsoft\MediaPlayer\Preferences]
-"UsageTracking"=dword:00000000
+; Disable Automatic Restart Sign-On (ARSO) - prevents credential caching after update reboots
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System]
+"DisableAutomaticRestartSignOn"=dword:00000001
 
-[HKEY_LOCAL_MACHINE\Software\Microsoft\MediaPlayer\Preferences]
-"UsageTracking"=dword:00000000
+; Block OEM UEFI/BIOS firmware bloatware injection via WPBT
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager]
+"DisableWpbtExecution"=dword:00000001
 
-; Allow Windows to read Hardware Clock time as UTC for dual boot
+; Use UTC for Hardware Clock (for Linux/Windows dual boot)
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation]
 "RealTimeIsUniversal"=dword:00000001
 
@@ -331,30 +352,42 @@ Windows Registry Editor Version 5.00
 ;                                WINDOWS UPDATE
 ; ----------------------------------------------------------------------------
 
-; Enable Automatic Updates - Notify Before Downloading and Installing Updates
+; Notify before downloading and installing updates; no auto-reboot with logged-on users;
+; disable updates for other Microsoft products (AllowMUUpdateService=0)
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU]
 "NoAutoUpdate"=dword:00000000
 "AUOptions"=dword:00000002
-"AutoInstallMinorUpdates"=dword:00000000
 "NoAutoRebootWithLoggedOnUsers"=dword:00000001
 "AUPowerManagement"=dword:00000000
+"AllowMUUpdateService"=dword:00000000
 
-; Defer Updates and select Semi-Annual channel for updates
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings]
-"BranchReadinessLevel"=dword:00000014
-"DeferFeatureUpdatesPeriodInDays"=dword:0000016d
-"DeferQualityUpdatesPeriodInDays"=dword:00000004
-
-; Disable automatic driver updates through Windows Update
+; Security updates only: lock to Windows 11 26H2, defer feature updates 365 days & quality updates 4 days,
+; block drivers, optional/preview updates, and CFR rollouts (SetAllowOptionalContent=0)
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate]
+"TargetReleaseVersion"=dword:00000001
+"ProductVersion"="Windows 11"
+"TargetReleaseVersionInfo"="26H2"
+"DeferFeatureUpdates"=dword:00000001
+"DeferFeatureUpdatesPeriodInDays"=dword:0000016d
+"DeferQualityUpdates"=dword:00000001
+"DeferQualityUpdatesPeriodInDays"=dword:00000004
+"SetAllowOptionalContent"=dword:00000000
 "AllowOptionalContent"=dword:00000000
+"AllowTemporaryEnterpriseFeatureControl"=dword:00000000
 "ExcludeWUDriversInQualityUpdate"=dword:00000001
+"ManagePreviewBuilds"=dword:00000001
+"ManagePreviewBuildsPolicyValue"=dword:00000000
 
-; Disable Windows Dynamic configuration and update rollouts
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\System]
-"AllowExperimentation"=dword:00000000
+; Disable Windows dynamic experimentation/config flighting via persistent Group Policy
+; Note: Also prevents Known Issue Rollback (KIR) emergency hotfixes for buggy patches
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds]
+"AllowBuildPreview"=dword:00000000
+"EnableConfigFlighting"=dword:00000000
 
-; Disable driver offering through Windows Update
+; Disable automatic driver searching & device metadata/companion app downloads through Windows Update
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching]
+"SearchOrderConfig"=dword:00000000
+
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Device Metadata]
 "PreventDeviceMetadataFromNetwork"=dword:00000001
 
@@ -363,25 +396,24 @@ Windows Registry Editor Version 5.00
 "DontSearchWindowsUpdate"=dword:00000001
 "DriverUpdateWizardWuSearchEnabled"=dword:00000000
 
-; Disable updates to the speech recognition and speech synthesis modules
+; Disable speech recognition/synthesis model updates
 [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Speech]
 "AllowSpeechModelUpdate"=dword:00000000
 
-; Use Simple mode(99) for Downloading updates (Disables the use of Delivery Optimization)
-; Refer - https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference#download-mode
-[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config]
-"DODownloadMode"=dword:00000063
+; Delivery Optimization Policy: HTTP Only (0) - disables all P2P without breaking Store/WU
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization]
+"DODownloadMode"=dword:00000000
 
 
 ; ----------------------------------------------------------------------------
 ;                                CUSTOMIZATIONS
 ; ----------------------------------------------------------------------------
 
-; Change menu show delay
+; Faster menu show delay
 [HKEY_CURRENT_USER\Control Panel\Desktop]
 "MenuShowDelay"="200"
 
-; Add home in file explorer
+; Keep Home in File Explorer
 [HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}]
 @="CLSID_MSGraphHomeFolder"
 
@@ -392,16 +424,20 @@ Windows Registry Editor Version 5.00
 ;[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}]
 ;@="{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}"
 
-; Removes gallery from Explorer
+; Remove Gallery from File Explorer
 [-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}]
 
-; Hide frequent folders in quick access
-; Hisable show files from office.com
+; Hide frequent folders and Office.com cloud files in Quick Access
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer]
 "ShowFrequent"=dword:00000000
 "ShowCloudFilesInQuickAccess"=dword:00000000
 
-; Adds extended options in right click menu to open Command Prompt as admin
+; Optional: Restore Windows 10 Classic Context Menu so CMD/PowerShell appear immediately
+; Uncomment the two lines below if you do not want to click "Show more options"
+;[HKEY_CURRENT_USER\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32]
+;@=""
+
+; Add cascading right-click menu options to open Command Prompt (Folders, Backgrounds & Drives)
 [HKEY_CLASSES_ROOT\Directory\shell\01MenuCmd]
 "MUIVerb"="Command Prompt"
 "Icon"="cmd.exe"
@@ -412,12 +448,17 @@ Windows Registry Editor Version 5.00
 "Icon"="cmd.exe"
 "ExtendedSubCommandsKey"="Directory\\ContextMenus\\MenuCmd"
 
+[HKEY_CLASSES_ROOT\Drive\shell\01MenuCmd]
+"MUIVerb"="Command Prompt"
+"Icon"="cmd.exe"
+"ExtendedSubCommandsKey"="Directory\\ContextMenus\\MenuCmd"
+
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuCmd\shell\open]
 "MUIVerb"="Command Prompt"
 "Icon"="cmd.exe"
 
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuCmd\shell\open\command]
-@="cmd.exe /s /k pushd \"%V\""
+@="cmd.exe /s /k \"pushd \"%V\"\""
 
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuCmd\shell\runas]
 "MUIVerb"="Command Prompt (Admin)"
@@ -425,15 +466,9 @@ Windows Registry Editor Version 5.00
 "HasLUAShield"=""
 
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuCmd\shell\runas\command]
-@="cmd.exe /s /k pushd \"%V\""
+@="cmd.exe /s /k \"pushd \"%V\"\""
 
-[HKEY_CLASSES_ROOT\Directory\shell\cmd]
-"Extended"=""
-
-[HKEY_CLASSES_ROOT\Directory\background\shell\cmd]
-"Extended"=""
-
-; Adds extended options in right click menu to open Powershell as admin
+; Add cascading right-click menu options to open PowerShell (Folders, Backgrounds & Drives)
 [HKEY_CLASSES_ROOT\Directory\shell\02MenuPowerShell]
 "MUIVerb"="PowerShell"
 "Icon"="powershell.exe"
@@ -444,12 +479,17 @@ Windows Registry Editor Version 5.00
 "Icon"="powershell.exe"
 "ExtendedSubCommandsKey"="Directory\\ContextMenus\\MenuPowerShell"
 
+[HKEY_CLASSES_ROOT\Drive\shell\02MenuPowerShell]
+"MUIVerb"="PowerShell"
+"Icon"="powershell.exe"
+"ExtendedSubCommandsKey"="Directory\\ContextMenus\\MenuPowerShell"
+
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuPowerShell\shell\open]
 "MUIVerb"="PowerShell"
 "Icon"="powershell.exe"
 
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuPowerShell\shell\open\command]
-@="powershell.exe -noexit -command Set-Location '%V'"
+@="powershell.exe -NoExit -Command \"Set-Location -LiteralPath '%V'\""
 
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuPowerShell\shell\runas]
 "MUIVerb"="PowerShell (Admin)"
@@ -457,10 +497,4 @@ Windows Registry Editor Version 5.00
 "HasLUAShield"=""
 
 [HKEY_CLASSES_ROOT\Directory\ContextMenus\MenuPowerShell\shell\runas\command]
-@="powershell.exe -noexit -command Set-Location '%V'"
-
-[HKEY_CLASSES_ROOT\Directory\shell\Powershell]
-"Extended"=""
-
-[HKEY_CLASSES_ROOT\Directory\background\shell\Powershell]
-"Extended"=""
+@="powershell.exe -NoExit -Command \"Set-Location -LiteralPath '%V'\""
