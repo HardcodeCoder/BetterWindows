@@ -1,14 +1,34 @@
 [
     {
+        "name": "Microsoft\\Windows\\Application Experience\\MareBackup",
+        "active": false
+    },
+    {
         "name": "Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
         "active": false
     },
     {
-        "name": "Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+        "name": "Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Application Experience\\SdbinstMergeDbTask",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Application Experience\\StartupAppTask",
         "active": false
     },
     {
         "name": "Microsoft\\Windows\\Autochk\\Proxy",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\CloudExperienceHost\\CreateObjectTask",
         "active": false
     },
     {
@@ -20,7 +40,35 @@
         "active": false
     },
     {
+        "name": "Microsoft\\Windows\\Device Information\\Device",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Device Information\\Device User",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Diagnosis\\RecommendedTroubleshootingScanner",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Diagnosis\\Scheduled",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Diagnosis\\UnexpectedCodePath",
+        "active": false
+    },
+    {
         "name": "Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\DiskFootprint\\Diagnostics",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\DiskFootprint\\StorageSense",
         "active": false
     },
     {
@@ -32,23 +80,87 @@
         "active": false
     },
     {
-        "name": "Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+        "name": "Microsoft\\Windows\\Flighting\\FeatureConfig\\GovernedFeatureUsageProcessing",
         "active": false
     },
     {
-        "name": "Microsoft\\Windows\\Application Experience\\MareBackup",
+        "name": "Microsoft\\Windows\\Flighting\\FeatureConfig\\ReconcileFeatures",
         "active": false
     },
     {
-        "name": "Microsoft\\Windows\\Application Experience\\StartupAppTask",
+        "name": "Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataFlushing",
         "active": false
     },
     {
-        "name": "Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+        "name": "Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataReporting",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Flighting\\OneSettings\\RefreshCache",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Location\\Notifications",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Location\\WindowsActionDialog",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Maintenance\\WinSAT",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Maps\\MapsToastTask",
         "active": false
     },
     {
         "name": "Microsoft\\Windows\\Maps\\MapsUpdateTask",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\NetTrace\\GatherNetworkInfo",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\PI\\Sqm-Tasks",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\PushToInstall\\LoginCheck",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\PushToInstall\\Registration",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Shell\\FamilySafetyMonitor",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\WindowsAI\\Recall\\InitialConfiguration",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\WindowsAI\\Recall\\PolicyConfiguration",
+        "active": false
+    },
+    {
+        "name": "Microsoft\\Windows\\WindowsAI\\Settings\\InitialConfiguration",
         "active": false
     }
 ]
