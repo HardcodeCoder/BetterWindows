@@ -13,8 +13,8 @@
 .NOTES
     Author: HardcodeCoder
     Created: 19 May 2025
-    Last Modified: 01 June 2025
-    Version: 1.0.1
+    Last Modified: 03 December 2026
+    Version: 1.0.2
     Required Modules: PowerShell Remoting
 
 .LINK
@@ -50,9 +50,9 @@ function Invoke-AsAdministrator {
 # Initialize powershell window for administrator look
 function Initialize-PowershellWindow {
     $Host.UI.RawUI.WindowTitle = "Better Windows - Administrator"
-    $Host.UI.RawUI.BackgroundColor = "Black"
-    $Host.PrivateData.ProgressBackgroundColor = "Black"
-    $Host.PrivateData.ProgressForegroundColor = "White"
+    # $Host.UI.RawUI.BackgroundColor = "Black"
+    # $Host.PrivateData.ProgressBackgroundColor = "Black"
+    # $Host.PrivateData.ProgressForegroundColor = "White"
 
     Clear-Host
 }
