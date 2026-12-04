@@ -2,7 +2,7 @@
 
 A comprehensive set of tweaks to make Windows Better. It applies registry tweaks, sets services startup to manual and disables unnecessary scheduled tasks.
 
-_Note: This is intended for and tested on Windows 11 Enterprise, Iot Enterprise (LTSC/Non-LTSC) versions. This is **NOT** a debloat script or tool._
+_Note: This is intended for and tested on Windows 11 Enterprise and equivalent editions (LTSC/Non-LTSC). This is **NOT** a debloat script or tool._
 
 ## Tweaks
 

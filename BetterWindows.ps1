@@ -5,7 +5,7 @@
 .DESCRIPTION
     Better Windows aims to tweak certain windows settings and components to enhance privacy
     and optimize unnecessary background services and tasks.
-    This script is intended to run on Windows 11 Iot Enterprise LTSC or equivalent editions
+    This script is intended to run on Windows 11 Enterprise LTSC or equivalent editions
     that has minimal bloatare as it currently DOES NOT debloats like some other utilities do.
 
 .EXAMPLE
@@ -40,7 +40,7 @@ function Show-MainMenu {
     Write-CenteredText "|____/ \___|\__|\__\___|_|       \_/\_/  |_|_| |_|\__,_|\___/ \_/\_/ |___/" -ForegroundColor Green
     Write-Host ""
 
-    Write-CenteredText "Warning: This script is intended for Windows 11 Iot Enterprise or equivalent edition" -ForegroundColor Yellow
+    Write-CenteredText "Warning: This script is intended for Windows 11 Enterprise or equivalent editions" -ForegroundColor Yellow
     Write-Host ""
 
     Write-CenteredText "========================================================" -ForegroundColor Cyan
