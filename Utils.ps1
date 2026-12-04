@@ -13,8 +13,8 @@
 .NOTES
     Author: HardcodeCoder
     Created: 19 May 2025
-    Last Modified: 03 December 2026
-    Version: 1.0.2
+    Last Modified: 04 December 2026
+    Version: 1.0.3
     Required Modules: PowerShell Remoting
 
 .LINK
@@ -152,4 +152,71 @@ function Remove-WorkingDir {
 # Check if the host machine is a mobile device
 function Test-IsMobileDevice {
     return (Get-WmiObject -Class Win32_ComputerSystem).PCSystemType -eq 2
+}
+
+# Formats bytes to human readable storage units
+function Format-ByteSize {
+    param(
+        [long]$Bytes
+    )
+
+    if ($Bytes -ge 1GB) { return '{0:N2} GB' -f ($Bytes / 1GB) }
+    if ($Bytes -ge 1MB) { return '{0:N2} MB' -f ($Bytes / 1MB) }
+    if ($Bytes -ge 1KB) { return '{0:N2} KB' -f ($Bytes / 1KB) }
+
+    return "$Bytes B"
+}
+
+# Salefy empty folder contents with support for patterns
+function Clear-FolderContents {
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Path,
+        [string[]]$Patterns
+    )
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return [long]0
+    }
+
+    $getSize = {
+        $files = if ($Patterns) {
+            foreach ($p in $Patterns) {
+                Get-ChildItem -LiteralPath $Path -Filter $p -File -Force -ErrorAction SilentlyContinue
+            }
+        } else {
+            Get-ChildItem -LiteralPath $Path -File -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        [long](($files | Measure-Object -Property Length -Sum).Sum)
+    }
+
+    $before = & $getSize
+
+    if ($PSCmdlet.ShouldProcess($Path, 'Remove contents')) {
+        $targets = if ($Patterns) {
+            foreach ($p in $Patterns) {
+                Get-ChildItem -LiteralPath $Path -Filter $p -Force -ErrorAction SilentlyContinue
+            }
+        } else {
+            Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+        }
+
+        foreach ($item in $targets) {
+            try {
+                # Remove symlinks/junctions directly without recursing into their targets
+                if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                    $item.Delete()
+                } else {
+                    Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction Stop
+                }
+            } catch {
+                # Skip files currently locked by Windows
+            }
+        }
+
+        return [Math]::Max([long]0, $before - (& $getSize))
+    }
+
+    return $before
 }

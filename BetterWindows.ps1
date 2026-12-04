@@ -15,8 +15,8 @@
 .NOTES
     Author: HardcodeCoder
     Created: 03 Jan 2025
-    Last Modified: 13 November 2026
-    Version: 1.0.4
+    Last Modified: 04 December 2026
+    Version: 1.1.0
     Required Modules: PowerShell Remoting
 
 .LINK
@@ -229,18 +229,113 @@ function Invoke-TaskTweak {
 
 # Perform sytem cleanup
 function Invoke-SystemCleaner {
-    Write-TaskHeader "Perform System Cleanup"
+    [CmdletBinding(SupportsShouldProcess)]
+    param()
+
+    Write-TaskHeader "Perform Deep System Cleanup"
 
     try {
-        Write-Host "Deleting temp files and caches"
-        Start-Process -FilePath cleanmgr.exe -ArgumentList "/d C: /verylowdisk" -Wait
-        Get-ChildItem -Path "$env:TEMP" -Recurse | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-        Get-ChildItem -Path "C:\Windows\Temp\*" -Recurse -ErrorAction Ignore | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+        $usedSpaceBefore = [long](Get-PSDrive C).Free
 
-        Write-Host "Performing component cleanup and base reset"
-        Start-Process -FilePath Dism.exe -ArgumentList "/online /Cleanup-Image /StartComponentCleanup /ResetBase" -Wait
+        # User-level Windows temp and hidden cache paths
+        Write-Host "Deleting user temp files and caches"
+        $userTargets = @(
+            @{ Path = $env:TEMP;                                               Name = 'User Temp' }
+            @{ Path = "$env:LOCALAPPDATA\D3DSCache";                           Name = 'DirectX Shader Cache' }
+            @{ Path = "$env:LOCALAPPDATA\CrashDumps";                          Name = 'Crash Dumps' }
+            @{ Path = "$env:LOCALAPPDATA\Microsoft\Windows\INetCache";         Name = 'Windows INetCache' }
+            @{ Path = "$env:LOCALAPPDATA\Microsoft\Windows\WER\ReportArchive"; Name = 'User WER Archive' }
+            @{ Path = "$env:LOCALAPPDATA\Microsoft\Windows\WER\ReportQueue";   Name = 'User WER Queue' }
+            @{ Path = "$env:LOCALAPPDATA\Microsoft\Windows\WER\Temp";          Name = 'User WER Temp' }
+            @{ Path = "$env:LOCALAPPDATA\Microsoft\Windows\Explorer";          Name = 'Explorer Thumb/Icon Cache'; Patterns = @('thumbcache_*.db', 'iconcache_*.db') }
+        )
+        foreach ($t in $userTargets) {
+            $freed = Clear-FolderContents -Path $t.Path -Patterns $t.Patterns
+            if ($freed -gt 0) {
+                Write-Verbose ("{0}: {1}" -f $t.Name, (Format-ByteSize $freed))
+            }
+        }
 
-        Write-Host "Completed"
+        # System-level Windows caches
+        Write-Host "Deleting system temp files and caches"
+        $systemTargets = @(
+            @{ Path = "$env:SystemRoot\Temp";                                 Name = 'Windows Temp' }
+            @{ Path = "$env:SystemRoot\Minidump";                             Name = 'Kernel Minidumps' }
+            @{ Path = "$env:ProgramData\Microsoft\Windows\WER\ReportArchive"; Name = 'System WER Archive' }
+            @{ Path = "$env:ProgramData\Microsoft\Windows\WER\ReportQueue";   Name = 'System WER Queue' }
+            @{ Path = "$env:ProgramData\Microsoft\Windows\WER\Temp";          Name = 'System WER Temp' }
+        )
+        foreach ($t in $systemTargets) {
+            $freed = Clear-FolderContents -Path $t.Path
+            if ($freed -gt 0) {
+                Write-Verbose ("{0}: {1}" -f $t.Name, (Format-ByteSize $freed))
+            }
+        }
+
+        # Windows Update download cache
+        Write-Host "Clearing windows update download cache"
+        $wuPath = "$env:SystemRoot\SoftwareDistribution\Download"
+        if (Test-Path -LiteralPath $wuPath) {
+            $stopped = @()
+            try {
+                if (-not $WhatIfPreference) {
+                    foreach ($svcName in @('wuauserv', 'bits')) {
+                        $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+                        if ($svc -and $svc.Status -eq 'Running') {
+                            Stop-Service -Name $svcName -Force -ErrorAction SilentlyContinue
+                            $stopped += $svcName
+                        }
+                    }
+                }
+
+                $freed = Clear-FolderContents -Path $wuPath
+                if ($freed -gt 0) {
+                    Write-Verbose ("Windows Update Cache: {0}" -f (Format-ByteSize $freed))
+                }
+            } finally {
+                foreach ($svcName in $stopped) {
+                    Start-Service -Name $svcName -ErrorAction SilentlyContinue
+                }
+            }
+        }
+
+        # Delivery Optimization
+        if ((Get-Command Delete-DeliveryOptimizationCache -ErrorAction SilentlyContinue) -and
+            $PSCmdlet.ShouldProcess('Delivery Optimization Cache', 'Clear')) {
+            Write-Host "Clearing delivery optimizaation cache"
+            Delete-DeliveryOptimizationCache -Force -ErrorAction SilentlyContinue | Out-Null
+        }
+
+        # DNS caches
+        if ((Get-Command Clear-DnsClientCache -ErrorAction SilentlyContinue) -and
+            $PSCmdlet.ShouldProcess('DNS Client Cache', 'Flush')) {
+            Write-Host "Clearing DNS cache"
+            Clear-DnsClientCache -ErrorAction SilentlyContinue
+        }
+
+        # Empty Recycle Bin
+        if ((Get-Command Clear-RecycleBin -ErrorAction SilentlyContinue) -and
+            $PSCmdlet.ShouldProcess('Recycle Bin', 'Empty')) {
+            Write-Host 'Clearing recycle bin'
+            Clear-RecycleBin -Force -Confirm:$false -ErrorAction SilentlyContinue
+        }
+
+        # Windows Disk
+        if ($PSCmdlet.ShouldProcess('Drive C:', 'Run cleanmgr.exe (/d C: /verylowdisk)')) {
+            Write-Host 'Executing windows disk cleanup'
+            Start-Process -FilePath 'cleanmgr.exe' -ArgumentList '/d C: /verylowdisk' -Wait
+        }
+
+        # DISM Component Store cleanup & base reset (requires Administrator)
+        if ($PSCmdlet.ShouldProcess('Windows Component Store (WinSxS)', 'Run Dism.exe (/StartComponentCleanup /ResetBase)')) {
+            Write-Host 'Performing component cleanup and base reset'
+            Start-Process -FilePath 'Dism.exe' -ArgumentList '/online /Cleanup-Image /StartComponentCleanup /ResetBase' -Wait
+        }
+
+        $usedSpaceAfter = [long](Get-PSDrive C).Free
+        $totalFreed = $usedSpaceBefore - $usedSpaceAfter
+
+        Write-Host "Cleanup complete. Reclaimed: $(Format-ByteSize $totalFreed)"
     }
     catch {
         Write-UnhandledException -Description "Failed to complete system cleanup" -Exception $_.Exception
