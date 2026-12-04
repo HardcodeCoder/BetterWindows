@@ -16,7 +16,7 @@
     Author: HardcodeCoder
     Created: 03 Jan 2025
     Last Modified: 04 December 2026
-    Version: 1.1.0
+    Version: 1.1.1
     Required Modules: PowerShell Remoting
 
 .LINK
@@ -53,8 +53,8 @@ function Show-MainMenu {
     Write-CenteredText "[1] Apply All tweaks                             [a] Install Chromium browser             "
     Write-CenteredText "[2] Apply optimization tweaks                    [b] Install Windows Terminal             "
     Write-CenteredText "[3] Disable Windows Defender                     [c] Install Winget                       "
-    Write-CenteredText "[4] Perform System cleanup                       [d] Install Microsoft Office M365        "
-    Write-CenteredText "[5] Apply Better Windows Power Plan                                                       "
+    Write-CenteredText "[4] Apply Better Windows Power Plan              [d] Install Microsoft Office M365        "
+    Write-CenteredText "[5] Perform System Cleanup                                                                "
 
     Write-Host ""
     Write-CenteredText "[w] Launch Massgrave Windows Activation script"
@@ -83,9 +83,9 @@ function Invoke-AllTweaks {
 
         Disable-WindowsDefender
 
-        Invoke-SystemCleaner
-
         Invoke-PowerPlanTweak
+
+        Invoke-SystemCleaner
     }
     catch {
         Write-UnhandledException -Description "Failed to apply all tweaks" -Exception $_.Exception
@@ -577,8 +577,8 @@ while ($choice -ne 'q') {
         "1" { Invoke-AllTweaks }
         "2" { Invoke-OptimizationTweak }
         "3" { Disable-WindowsDefender }
-        "4" { Invoke-SystemCleaner }
-        "5" { Invoke-PowerPlanTweak }
+        "4" { Invoke-PowerPlanTweak }
+        "5" { Invoke-SystemCleaner }
         "a" { Install-Chromium }
         "b" { Install-WindowsTerminal }
         "c" { Install-Winget }
